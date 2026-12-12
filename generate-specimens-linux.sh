@@ -97,12 +97,15 @@ IMAGE_FILE="${SPECIMENS_PATH}/xfs_attributes_version_2.raw"
 echo "Creating: XFS; with version 2 extended attributes"
 create_test_image_file_with_file_entries "${IMAGE_FILE}" "${IMAGE_SIZE}" "${SECTOR_SIZE}" "-i" "attr=2" "-L" "xfs_test"
 
-# mkfs.xfs Version 1 directories are not supported.
-# IMAGE_FILE="${SPECIMENS_PATH}/xfs_directory_version_1.raw"
-#
-# echo "Creating: XFS; with version 1 directory"
-# Invalid value 1 for -n version option. Value is too small.
-# create_test_image_file_with_file_entries "${SPECIMENS_PATH}/xfs_directory_version_1.raw" "${IMAGE_SIZE}" "${SECTOR_SIZE}" "-n" "version=1" "-L" "xfs_test"
+MINIMUM_VERSION=$( echo "${VERSION} 2.0.0" | tr ' ' '\n' | sort -V | head -n 1 )
+
+if test "${MINIMUM_VERSION}" != "2.0.0"
+then
+	IMAGE_FILE="${SPECIMENS_PATH}/xfs_directory_version_1.raw"
+
+	echo "Creating: XFS; with version 1 directory"
+	create_test_image_file_with_file_entries "${IMAGE_FILE}" "${IMAGE_SIZE}" "${SECTOR_SIZE}" "-n" "version=1" "-L" "xfs_test"
+fi
 
 IMAGE_FILE="${SPECIMENS_PATH}/xfs_directory_version_2.raw"
 

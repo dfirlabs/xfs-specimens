@@ -14,10 +14,7 @@ fi
 
 mkdir -p "${SPECIMENS_PATH}"
 
-# Notes:
-# * 26.04 has the same version of mkfs.xfs as 24.04
-
-VERSIONS=("14.04" "16.04" "18.04" "20.04" "22.04" "24.04")
+VERSIONS=("14.04" "16.04" "18.04" "20.04" "22.04" "24.04" "26.04")
 SPECIMENS_PATH="${PWD}/${SPECIMENS_PATH}"
 
 CURRENT_GID=$( id -g )
@@ -44,7 +41,6 @@ do
 	    -v "${SPECIMENS_PATH}:/home/ubuntu/specimens:z" \
 	    "${TAG}" \
 	    ./generate-specimens-linux.sh
-	    # /bin/bash -c "bash -x ./generate-specimens-linux.sh"
 done
 
 exit ${EXIT_SUCCESS}

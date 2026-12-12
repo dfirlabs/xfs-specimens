@@ -135,7 +135,7 @@ create_test_image_file()
 
 	dd if=/dev/zero of="${IMAGE_FILE}" bs="${SECTOR_SIZE}" count=$(( IMAGE_SIZE / SECTOR_SIZE )) 2> /dev/null
 
-	# Note that these environment variables are necessary to allow for a XFS file system < 300 MiB.
+	# Note that these environment variables are necessary to allow for a XFS v5 file system < 300 MiB.
 	export TEST_DEV=1
 	export TEST_DIR=1
 	export QA_CHECK_FS=1
