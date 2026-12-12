@@ -16,14 +16,14 @@ VERSION=$( mkfs.xfs -V | sed 's/mkfs.xfs version //' )
 
 SPECIMENS_PATH="specimens/mkfs.xfs-${VERSION}-many-files"
 
-if test -d ${SPECIMENS_PATH}
+if test -d "${SPECIMENS_PATH}"
 then
 	echo "Specimens directory: ${SPECIMENS_PATH} already exists."
 
 	exit ${EXIT_FAILURE}
 fi
 
-mkdir -p ${SPECIMENS_PATH}
+mkdir -p "${SPECIMENS_PATH}"
 
 set -e
 
@@ -31,7 +31,7 @@ USERNAME=$( whoami )
 
 MOUNT_POINT="/mnt/xfs"
 
-sudo mkdir -p ${MOUNT_POINT}
+sudo mkdir -p "${MOUNT_POINT}"
 
 SECTOR_SIZE=512
 
@@ -51,27 +51,27 @@ do
 
 	IMAGE_FILE="${SPECIMENS_PATH}/xfs_${NUMBER_OF_FILES}_files.raw"
 
-	 echo "Creating: XFS; with: ${NUMBER_OF_FILES} files"
-	create_test_image_file ${IMAGE_FILE} ${IMAGE_SIZE} ${SECTOR_SIZE} "-L xfs_test"
+	echo "Creating: XFS; with: ${NUMBER_OF_FILES} files"
+	create_test_image_file "${IMAGE_FILE}" "${IMAGE_SIZE}" "${SECTOR_SIZE}" "-L" "xfs_test"
 
-	sudo mount -o loop,rw ${IMAGE_FILE} ${MOUNT_POINT}
+	sudo mount -o loop,rw "${IMAGE_FILE}" "${MOUNT_POINT}"
 
-	sudo chown ${USERNAME} ${MOUNT_POINT}
+	sudo chown "${USERNAME}" "${MOUNT_POINT}"
 
-	create_test_file_entries ${MOUNT_POINT}
+	create_test_file_entries "${MOUNT_POINT}"
 
 	# Create additional files
-	for NUMBER in `seq 3 ${NUMBER_OF_FILES}`
+	for NUMBER in $(seq 3 ${NUMBER_OF_FILES})
 	do
-		if test $(( ${NUMBER} % 2 )) -eq 0
+		if test $(( NUMBER % 2 )) -eq 0
 		then
-			touch ${MOUNT_POINT}/testdir1/TestFile${NUMBER}
+			touch "${MOUNT_POINT}/testdir1/TestFile${NUMBER}"
 		else
-			touch ${MOUNT_POINT}/testdir1/testfile${NUMBER}
+			touch "${MOUNT_POINT}/testdir1/testfile${NUMBER}"
 		fi
 	done
 
-	sudo umount ${MOUNT_POINT}
+	sudo umount "${MOUNT_POINT}"
 done
 
 exit ${EXIT_SUCCESS}

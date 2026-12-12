@@ -17,14 +17,14 @@ VERSION=$( mkfs.xfs -V | sed 's/mkfs.xfs version //' )
 
 SPECIMENS_PATH="specimens/mkfs.xfs-${VERSION}"
 
-if test -d ${SPECIMENS_PATH}
+if test -d "${SPECIMENS_PATH}"
 then
 	echo "Specimens directory: ${SPECIMENS_PATH} already exists."
 
 	exit ${EXIT_FAILURE}
 fi
 
-mkdir -p ${SPECIMENS_PATH}
+mkdir -p "${SPECIMENS_PATH}"
 
 set -e
 
@@ -32,15 +32,15 @@ USERNAME=$( whoami )
 
 MOUNT_POINT="/mnt/xfs"
 
-sudo mkdir -p ${MOUNT_POINT}
+sudo mkdir -p "${MOUNT_POINT}"
 
 MINIMUM_VERSION=$( echo "${VERSION} 3.2.0" | tr ' ' '\n' | sort -V | head -n 1 )
 
 if test "${MINIMUM_VERSION}" = "3.2.0"
 then
-	METADATA_OPTIONS="-m crc=0"
+	METADATA_OPTIONS=("-m" "crc=0")
 else
-	METADATA_OPTIONS=""
+	METADATA_OPTIONS=()
 fi
 
 # mkfs.xfs 6.15.0: V4 filesystems are deprecated and will not be supported by future versions.
@@ -55,7 +55,7 @@ IMAGE_SIZE=$(( 16 * 1024 * 1024 ))
 IMAGE_FILE="${SPECIMENS_PATH}/xfs.raw"
 
 echo "Creating: XFS"
-create_test_image_file_with_file_entries ${IMAGE_FILE} ${IMAGE_SIZE} ${SECTOR_SIZE} "-L xfs_test"
+create_test_image_file_with_file_entries "${IMAGE_FILE}" "${IMAGE_SIZE}" "${SECTOR_SIZE}" "-L" "xfs_test"
 
 for INODE_SIZE in 256 512 1024 2048
 do
@@ -64,9 +64,9 @@ do
 	if test ${INODE_SIZE} -lt 512
 	then
 		# Minimum inode size for CRCs is 512 bytes
-		create_test_image_file_with_file_entries "${SPECIMENS_PATH}/xfs_inode_${INODE_SIZE}.raw" ${IMAGE_SIZE} ${SECTOR_SIZE} "-i size=${INODE_SIZE}" "-L xfs_test" ${METADATA_OPTIONS}
+		create_test_image_file_with_file_entries "${SPECIMENS_PATH}/xfs_inode_${INODE_SIZE}.raw" "${IMAGE_SIZE}" "${SECTOR_SIZE}" "-i" "size=${INODE_SIZE}" "-L" "xfs_test" "${METADATA_OPTIONS[@]}"
 	else
-		create_test_image_file_with_file_entries "${SPECIMENS_PATH}/xfs_inode_${INODE_SIZE}.raw" ${IMAGE_SIZE} ${SECTOR_SIZE} "-i size=${INODE_SIZE}" "-L xfs_test"
+		create_test_image_file_with_file_entries "${SPECIMENS_PATH}/xfs_inode_${INODE_SIZE}.raw" "${IMAGE_SIZE}" "${SECTOR_SIZE}" "-i" "size=${INODE_SIZE}" "-L" "xfs_test"
 	fi
 done
 
@@ -80,7 +80,7 @@ do
 
 	echo "Creating: XFS; with sector size: ${SECTOR_SIZE}"
 
-	create_test_image_file_with_file_entries ${IMAGE_FILE} ${IMAGE_SIZE} ${SECTOR_SIZE} "-s size=${SECTOR_SIZE}" "-L xfs_test"
+	create_test_image_file_with_file_entries "${IMAGE_FILE}" "${IMAGE_SIZE}" "${SECTOR_SIZE}" "-s" "size=${SECTOR_SIZE}" "-L" "xfs_test"
 done
 
 # TODO: create images with more than 1 allocation group -d agcount=X
@@ -90,40 +90,40 @@ done
 IMAGE_FILE="${SPECIMENS_PATH}/xfs_attributes_version_1.raw"
 
 echo "Creating: XFS; with version 1 extended attributes"
-create_test_image_file_with_file_entries ${IMAGE_FILE} ${IMAGE_SIZE} ${SECTOR_SIZE} "-i attr=1" "-L xfs_test" ${METADATA_OPTIONS}
+create_test_image_file_with_file_entries "${IMAGE_FILE}" "${IMAGE_SIZE}" "${SECTOR_SIZE}" "-i" "attr=1" "-L" "xfs_test" "${METADATA_OPTIONS[@]}"
 
 IMAGE_FILE="${SPECIMENS_PATH}/xfs_attributes_version_2.raw"
 
 echo "Creating: XFS; with version 2 extended attributes"
-create_test_image_file_with_file_entries ${IMAGE_FILE} ${IMAGE_SIZE} ${SECTOR_SIZE} "-i attr=2" "-L xfs_test"
+create_test_image_file_with_file_entries "${IMAGE_FILE}" "${IMAGE_SIZE}" "${SECTOR_SIZE}" "-i" "attr=2" "-L" "xfs_test"
 
 # mkfs.xfs Version 1 directories are not supported.
 # IMAGE_FILE="${SPECIMENS_PATH}/xfs_directory_version_1.raw"
 #
 # echo "Creating: XFS; with version 1 directory"
 # Invalid value 1 for -n version option. Value is too small.
-# create_test_image_file_with_file_entries "${SPECIMENS_PATH}/xfs_directory_version_1.raw" ${IMAGE_SIZE} ${SECTOR_SIZE} "-n version=1" "-L xfs_test"
+# create_test_image_file_with_file_entries "${SPECIMENS_PATH}/xfs_directory_version_1.raw" "${IMAGE_SIZE}" "${SECTOR_SIZE}" "-n" "version=1" "-L" "xfs_test"
 
 IMAGE_FILE="${SPECIMENS_PATH}/xfs_directory_version_2.raw"
 
 echo "Creating: XFS; with version 2 directory"
-create_test_image_file_with_file_entries ${IMAGE_FILE} ${IMAGE_SIZE} ${SECTOR_SIZE} "-n version=2" "-L xfs_test"
+create_test_image_file_with_file_entries "${IMAGE_FILE}" "${IMAGE_SIZE}" "${SECTOR_SIZE}" "-n" "version=2" "-L" "xfs_test"
 
 IMAGE_FILE="${SPECIMENS_PATH}/xfs_directory_version_ci.raw"
 
 echo "Creating: XFS; with version ASCII only case-insensitive directory"
-create_test_image_file_with_file_entries ${IMAGE_FILE} ${IMAGE_SIZE} ${SECTOR_SIZE} "-n version=ci" "-L xfs_test"
+create_test_image_file_with_file_entries "${IMAGE_FILE}" "${IMAGE_SIZE}" "${SECTOR_SIZE}" "-n" "version=ci" "-L" "xfs_test"
 
 IMAGE_FILE="${SPECIMENS_PATH}/xfs_journal_version_1.raw"
 
 echo "Creating: XFS; with version 1 journal"
 # Version 2 journals (logs) always enabled for CRC enabled filesystems
-create_test_image_file_with_file_entries ${IMAGE_FILE} ${IMAGE_SIZE} ${SECTOR_SIZE} "-l version=1" "-L xfs_test" ${METADATA_OPTIONS}
+create_test_image_file_with_file_entries "${IMAGE_FILE}" "${IMAGE_SIZE}" "${SECTOR_SIZE}" "-l" "version=1" "-L" "xfs_test" "${METADATA_OPTIONS[@]}"
 
 IMAGE_FILE="${SPECIMENS_PATH}/xfs_journal_version_2.raw"
 
 echo "Creating: XFS; with version 2 journal"
-create_test_image_file_with_file_entries ${IMAGE_FILE} ${IMAGE_SIZE} ${SECTOR_SIZE} "-l version=2" "-L xfs_test"
+create_test_image_file_with_file_entries "${IMAGE_FILE}" "${IMAGE_SIZE}" "${SECTOR_SIZE}" "-l" "version=2" "-L" "xfs_test"
 
 # TODO: create image with unaligned inodes `-i align=0'
 # TODO: create image with aligned inodes `-i align=1'
@@ -132,13 +132,13 @@ create_test_image_file_with_file_entries ${IMAGE_FILE} ${IMAGE_SIZE} ${SECTOR_SI
 
 IMAGE_FILE="${SPECIMENS_PATH}/xfs_directory_without_projid.raw"
 
-echo "Creating: XFS; without 32-bit project identifiers" 
-create_test_image_file_with_file_entries ${IMAGE_FILE} ${IMAGE_SIZE} ${SECTOR_SIZE} "-i projid32bit=0" "-L xfs_test" ${METADATA_OPTIONS}
+echo "Creating: XFS; without 32-bit project identifiers"
+create_test_image_file_with_file_entries "${IMAGE_FILE}" "${IMAGE_SIZE}" "${SECTOR_SIZE}" "-i" "projid32bit=0" "-L" "xfs_test" "${METADATA_OPTIONS[@]}"
 
 IMAGE_FILE="${SPECIMENS_PATH}/xfs_directory_with_projid.raw"
 
-echo "Creating: XFS; with 32-bit project identifiers" 
-create_test_image_file_with_file_entries ${IMAGE_FILE} ${IMAGE_SIZE} ${SECTOR_SIZE} "-i projid32bit=1" "-L xfs_test"
+echo "Creating: XFS; with 32-bit project identifiers"
+create_test_image_file_with_file_entries "${IMAGE_FILE}" "${IMAGE_SIZE}" "${SECTOR_SIZE}" "-i" "projid32bit=1" "-L" "xfs_test"
 
 MINIMUM_VERSION=$( echo "${VERSION} 3.2.0" | tr ' ' '\n' | sort -V | head -n 1 )
 
@@ -149,12 +149,12 @@ then
 	IMAGE_FILE="${SPECIMENS_PATH}/xfs_directory_without_ftype.raw"
 
 	echo "Creating: XFS; without file type (ftype) in directories"
-	create_test_image_file_with_file_entries ${IMAGE_FILE} ${IMAGE_SIZE} ${SECTOR_SIZE} "-n ftype=0" "-L xfs_test" "-m crc=0"
+	create_test_image_file_with_file_entries "${IMAGE_FILE}" "${IMAGE_SIZE}" "${SECTOR_SIZE}" "-n" "ftype=0" "-L" "xfs_test" "-m" "crc=0"
 
 	IMAGE_FILE="${SPECIMENS_PATH}/xfs_directory_with_ftype_ci.raw"
 
 	echo "Creating: XFS; with file type (ftype) in directories"
-	create_test_image_file_with_file_entries ${IMAGE_FILE} ${IMAGE_SIZE} ${SECTOR_SIZE} "-n ftype=1" "-L xfs_test"
+	create_test_image_file_with_file_entries "${IMAGE_FILE}" "${IMAGE_SIZE}" "${SECTOR_SIZE}" "-n" "ftype=1" "-L" "xfs_test"
 fi
 
 # TODO: enable/disable "bigtime" -m bigtime=1/0
@@ -190,7 +190,7 @@ do
 	if test ${BLOCK_SIZE} -lt 1024
 	then
 		# Note that the minimum block size for CRC enabled filesystems is 1024 bytes
-		create_test_image_file_with_file_entries ${IMAGE_FILE} ${IMAGE_SIZE} ${SECTOR_SIZE} "-b size=${BLOCK_SIZE}" "-L xfs_test" ${METADATA_OPTIONS}
+		create_test_image_file_with_file_entries "${IMAGE_FILE}" "${IMAGE_SIZE}" "${SECTOR_SIZE}" "-b" "size=${BLOCK_SIZE}" "-L" "xfs_test" "${METADATA_OPTIONS[@]}"
 
 	else
 		# Linux kernel versions prior to 6.12 cannot mount XFS with a block size > 4096
@@ -198,17 +198,17 @@ do
 		#
 		# Using mkfs.xfs version as proxy for kernel version, given this script is run with docker
 
-		if (test "${VERSION}" = "3.1.9" && test ${BLOCK_SIZE} -ge 8192) || (test "${VERSION}" = "4.9.0" && test ${BLOCK_SIZE} -ge 32768)
+		if { test "${VERSION}" = "3.1.9" && test ${BLOCK_SIZE} -ge 8192; } || { test "${VERSION}" = "4.9.0" && test ${BLOCK_SIZE} -ge 32768; }
 		then
-			create_test_image_file ${IMAGE_FILE} ${IMAGE_SIZE} ${SECTOR_SIZE} "-b size=${BLOCK_SIZE}" "-L xfs_test"
+			create_test_image_file "${IMAGE_FILE}" "${IMAGE_SIZE}" "${SECTOR_SIZE}" "-b" "size=${BLOCK_SIZE}" "-L" "xfs_test"
 		else
-			create_test_image_file_with_file_entries ${IMAGE_FILE} ${IMAGE_SIZE} ${SECTOR_SIZE} "-b size=${BLOCK_SIZE}" "-L xfs_test"
+			create_test_image_file_with_file_entries "${IMAGE_FILE}" "${IMAGE_SIZE}" "${SECTOR_SIZE}" "-b" "size=${BLOCK_SIZE}" "-L" "xfs_test"
 		fi
-		if test ${IMAGE_SIZE} -ge ${MAXIMUM_RAW_IMAGE_SIZE};
+		if test "${IMAGE_SIZE}" -ge "${MAXIMUM_RAW_IMAGE_SIZE}"
 		then
-			qemu-img convert -f raw -O qcow2 ${IMAGE_FILE} ${IMAGE_FILE/.raw/.qcow2}
+			qemu-img convert -f raw -O qcow2 "${IMAGE_FILE}" "${IMAGE_FILE/.raw/.qcow2}"
 
-			rm -f ${IMAGE_FILE}
+			rm -f "${IMAGE_FILE}"
 		fi
 	fi
 done
@@ -229,7 +229,7 @@ do
 
 	echo "Creating: XFS; with directory block size: ${DIRECTORY_BLOCK_SIZE}"
 
-	create_test_image_file_with_file_entries ${IMAGE_FILE} ${IMAGE_SIZE} ${SECTOR_SIZE} "-n size=${DIRECTORY_BLOCK_SIZE}" "-L xfs_test"
+	create_test_image_file_with_file_entries "${IMAGE_FILE}" "${IMAGE_SIZE}" "${SECTOR_SIZE}" "-n" "size=${DIRECTORY_BLOCK_SIZE}" "-L" "xfs_test"
 done
 
 exit ${EXIT_SUCCESS}

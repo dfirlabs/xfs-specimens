@@ -16,14 +16,14 @@ VERSION=$( mkfs.xfs -V | sed 's/mkfs.xfs version //' )
 
 SPECIMENS_PATH="specimens/mkfs.xfs-${VERSION}-many-attributes"
 
-if test -d ${SPECIMENS_PATH}
+if test -d "${SPECIMENS_PATH}"
 then
 	echo "Specimens directory: ${SPECIMENS_PATH} already exists."
 
 	exit ${EXIT_FAILURE}
 fi
 
-mkdir -p ${SPECIMENS_PATH}
+mkdir -p "${SPECIMENS_PATH}"
 
 set -e
 
@@ -31,7 +31,7 @@ USERNAME=$( whoami )
 
 MOUNT_POINT="/mnt/xfs"
 
-sudo mkdir -p ${MOUNT_POINT}
+sudo mkdir -p "${MOUNT_POINT}"
 
 SECTOR_SIZE=512
 
@@ -42,24 +42,24 @@ do
 
 	IMAGE_FILE="${SPECIMENS_PATH}/xfs_${NUMBER_OF_ATTRIBUTES}_attributes_version_1.raw"
 
-	 echo "Creating: XFS; with: ${NUMBER_OF_ATTRIBUTES} version 1 attributes"
-	create_test_image_file ${IMAGE_FILE} ${IMAGE_SIZE} ${SECTOR_SIZE} "-i attr=1" "-L xfs_test" "-m crc=0"
+	echo "Creating: XFS; with: ${NUMBER_OF_ATTRIBUTES} version 1 attributes"
+	create_test_image_file "${IMAGE_FILE}" "${IMAGE_SIZE}" "${SECTOR_SIZE}" "-i" "attr=1" "-L" "xfs_test" "-m" "crc=0"
 
-	sudo mount -o loop,rw ${IMAGE_FILE} ${MOUNT_POINT}
+	sudo mount -o loop,rw "${IMAGE_FILE}" "${MOUNT_POINT}"
 
-	sudo chown ${USERNAME} ${MOUNT_POINT}
+	sudo chown "${USERNAME}" "${MOUNT_POINT}"
 
-	create_test_file_entries ${MOUNT_POINT}
+	create_test_file_entries "${MOUNT_POINT}"
 
-	touch ${MOUNT_POINT}/testdir1/many_xattrs
+	touch "${MOUNT_POINT}/testdir1/many_xattrs"
 
 	# Create additional extended attributes
-	for NUMBER in `seq 1 ${NUMBER_OF_ATTRIBUTES}`
+	for NUMBER in $(seq 1 ${NUMBER_OF_ATTRIBUTES})
 	do
-		setfattr -n "user.myxattr${NUMBER}" -v "Extended attribute: ${NUMBER}" ${MOUNT_POINT}/testdir1/many_xattrs
+		setfattr -n "user.myxattr${NUMBER}" -v "Extended attribute: ${NUMBER}" "${MOUNT_POINT}/testdir1/many_xattrs"
 	done
 
-	sudo umount ${MOUNT_POINT}
+	sudo umount "${MOUNT_POINT}"
 done
 
 for NUMBER_OF_ATTRIBUTES in 100 1000 10000
@@ -69,24 +69,24 @@ do
 
 	IMAGE_FILE="${SPECIMENS_PATH}/xfs_${NUMBER_OF_ATTRIBUTES}_attributes_version_2.raw"
 
-	 echo "Creating: XFS; with: ${NUMBER_OF_ATTRIBUTES} version 2 attributes"
-	create_test_image_file ${IMAGE_FILE} ${IMAGE_SIZE} ${SECTOR_SIZE} "-i attr=2" "-L xfs_test"
+	echo "Creating: XFS; with: ${NUMBER_OF_ATTRIBUTES} version 2 attributes"
+	create_test_image_file "${IMAGE_FILE}" "${IMAGE_SIZE}" "${SECTOR_SIZE}" "-i" "attr=2" "-L" "xfs_test"
 
-	sudo mount -o loop,rw ${IMAGE_FILE} ${MOUNT_POINT}
+	sudo mount -o loop,rw "${IMAGE_FILE}" "${MOUNT_POINT}"
 
-	sudo chown ${USERNAME} ${MOUNT_POINT}
+	sudo chown "${USERNAME}" "${MOUNT_POINT}"
 
-	create_test_file_entries ${MOUNT_POINT}
+	create_test_file_entries "${MOUNT_POINT}"
 
-	touch ${MOUNT_POINT}/testdir1/many_xattrs
+	touch "${MOUNT_POINT}/testdir1/many_xattrs"
 
 	# Create additional extended attributes
-	for NUMBER in `seq 1 ${NUMBER_OF_ATTRIBUTES}`
+	for NUMBER in $(seq 1 ${NUMBER_OF_ATTRIBUTES})
 	do
-		setfattr -n "user.myxattr${NUMBER}" -v "Extended attribute: ${NUMBER}" ${MOUNT_POINT}/testdir1/many_xattrs
+		setfattr -n "user.myxattr${NUMBER}" -v "Extended attribute: ${NUMBER}" "${MOUNT_POINT}/testdir1/many_xattrs"
 	done
 
-	sudo umount ${MOUNT_POINT}
+	sudo umount "${MOUNT_POINT}"
 done
 
 exit ${EXIT_SUCCESS}

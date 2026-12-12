@@ -5,14 +5,14 @@ EXIT_FAILURE=1
 
 SPECIMENS_PATH="specimens"
 
-if test -d ${SPECIMENS_PATH}
+if test -d "${SPECIMENS_PATH}"
 then
 	echo "Specimens directory: ${SPECIMENS_PATH} already exists."
 
 	exit ${EXIT_FAILURE}
 fi
 
-mkdir -p ${SPECIMENS_PATH}
+mkdir -p "${SPECIMENS_PATH}"
 
 # Notes:
 # * 26.04 has the same version of mkfs.xfs as 24.04
@@ -25,24 +25,24 @@ CURRENT_UID=$( id -u )
 
 set -e
 
-for VERSION in ${VERSIONS[@]}
+for VERSION in "${VERSIONS[@]}"
 do
 	TAG="xfs-specimens/ubuntu${VERSION}"
 
 	docker build \
-	    --build-arg GID=${CURRENT_GID} \
-	    --build-arg UID=${CURRENT_UID} \
-	    --build-arg VERSION=${VERSION} \
+	    --build-arg GID="${CURRENT_GID}" \
+	    --build-arg UID="${CURRENT_UID}" \
+	    --build-arg VERSION="${VERSION}" \
 	    -f docker/ubuntu.Dockerfile \
-	    -t ${TAG} \
+	    -t "${TAG}" \
 	    .
 
 	docker run \
 	    --privileged=true \
-	    -u ${CURRENT_UID}:${CURRENT_GID} \
+	    -u "${CURRENT_UID}:${CURRENT_GID}" \
 	    -v /dev/loop-control:/dev/loop-control \
-	    -v ${SPECIMENS_PATH}:/home/ubuntu/specimens:z \
-	    ${TAG} \
+	    -v "${SPECIMENS_PATH}:/home/ubuntu/specimens:z" \
+	    "${TAG}" \
 	    ./generate-specimens-linux.sh
 	    # /bin/bash -c "bash -x ./generate-specimens-linux.sh"
 done

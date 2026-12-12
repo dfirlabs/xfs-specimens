@@ -15,7 +15,7 @@ assert_availability_binary()
 {
 	local BINARY=$1;
 
-	which ${BINARY} > /dev/null 2>&1;
+	which "${BINARY}" > /dev/null 2>&1;
 	if test $? -ne ${EXIT_SUCCESS};
 	then
 		echo "Missing binary: ${BINARY}";
@@ -41,9 +41,18 @@ create_test_image_file()
 	shift 3;
 	local ARGUMENTS=("$@");
 
-	dd if=/dev/zero of=${IMAGE_FILE} bs=${SECTOR_SIZE} count=$(( ${IMAGE_SIZE} / ${SECTOR_SIZE} )) 2> /dev/null;
+	dd if=/dev/zero of="${IMAGE_FILE}" bs="${SECTOR_SIZE}" count=$(( IMAGE_SIZE / SECTOR_SIZE )) 2> /dev/null;
 
-	mkfs.xfs -q ${ARGUMENTS[@]} ${IMAGE_FILE};
+	# Note that these environment variables are necessary to allow for a XFS file system < 300 MiB.
+	export TEST_DEV=1
+	export TEST_DIR=1
+	export QA_CHECK_FS=1
+
+	mkfs.xfs -q "${ARGUMENTS[@]}" "${IMAGE_FILE}";
+
+	export TEST_DEV=
+	export TEST_DIR=
+	export QA_CHECK_FS=
 }
 
 create_test_file_entries_unicode()
@@ -51,22 +60,23 @@ create_test_file_entries_unicode()
 	MOUNT_POINT=$1;
 
 	# Create a directory
-	mkdir ${MOUNT_POINT}/testdir1
+	mkdir "${MOUNT_POINT}/testdir1"
 
 	set +e;
 
 	# Create a file for Unicode characters defined in UnicodeData.txt
-	for NUMBER in `cat UnicodeData.txt | sed 's/;.*$//'`;
+	while IFS=';' read -r NUMBER _
 	do
-		UNICODE_CHARACTER=`printf "%08x" $(( 0x${NUMBER} ))`;
+		UNICODE_CHARACTER=$(printf "%08x" $(( 0x${NUMBER} )));
 
-		touch `python2 -c "print(''.join(['${MOUNT_POINT}/testdir1/unicode_U+${UNICODE_CHARACTER}_', '${UNICODE_CHARACTER}'.decode('hex').decode('utf-32-be')]).encode('utf-8'))"` 2> /dev/null;
+		FILE_NAME=$( python3 -c "import sys; print('${MOUNT_POINT}/testdir1/unicode_U+' + sys.argv[1] + '_' + chr(int(sys.argv[1], 16)))" "${UNICODE_CHARACTER}" );
+		touch "${FILE_NAME}" 2> /dev/null;
 
 		if test $? -ne 0;
 		then
 			echo "Unsupported: 0x${UNICODE_CHARACTER}";
 		fi
-	done
+	done < UnicodeData.txt
 
 	set -e;
 }
@@ -85,20 +95,22 @@ then
 	exit ${EXIT_FAILURE};
 fi
 
-if test -d ${SPECIMENS_PATH};
+if test -d "${SPECIMENS_PATH}";
 then
 	echo "Specimens directory: ${SPECIMENS_PATH} already exists.";
 
 	exit ${EXIT_FAILURE};
 fi
 
-mkdir -p ${SPECIMENS_PATH};
+mkdir -p "${SPECIMENS_PATH}";
 
 set -e;
 
+USERNAME=$( whoami );
+
 MOUNT_POINT="/mnt/xfs";
 
-sudo mkdir -p ${MOUNT_POINT};
+sudo mkdir -p "${MOUNT_POINT}";
 
 IMAGE_SIZE=$(( 32 * 1024 * 1024 ));
 SECTOR_SIZE=512;
@@ -106,15 +118,15 @@ SECTOR_SIZE=512;
 # Create raw disk image with an XFS file system and files for individual Unicode characters
 IMAGE_FILE="${SPECIMENS_PATH}/xfs_unicode_files.raw";
 
-create_test_image_file ${IMAGE_FILE} ${IMAGE_SIZE} ${SECTOR_SIZE} "-L xfs_test"
+create_test_image_file "${IMAGE_FILE}" "${IMAGE_SIZE}" "${SECTOR_SIZE}" "-L" "xfs_test"
 
-sudo mount -o loop,rw ${IMAGE_FILE} ${MOUNT_POINT};
+sudo mount -o loop,rw "${IMAGE_FILE}" "${MOUNT_POINT}";
 
-sudo chown ${USERNAME} ${MOUNT_POINT};
+sudo chown "${USERNAME}" "${MOUNT_POINT}";
 
-create_test_file_entries_unicode ${MOUNT_POINT}
+create_test_file_entries_unicode "${MOUNT_POINT}"
 
-sudo umount ${MOUNT_POINT};
+sudo umount "${MOUNT_POINT}";
 
 exit ${EXIT_SUCCESS};
 
